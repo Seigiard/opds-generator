@@ -2,9 +2,25 @@
 
 This is the final cross-application evidence for the accepted shared synchronization contract in ADR 0004 and issue #49.
 
-OPDS now consumes registry `@seigiard/sync-engine@0.6.0` for session-bound replacement cleanup and structured source-observation failure reasons. The earlier release evidence remains below. TTRPG Map Viewer and OPML Generator remain covered by the #64 `0.5.0` evidence below until their own update.
+OPDS now consumes registry `@seigiard/sync-engine@0.7.0`. Release `0.6.0` added session-bound replacement cleanup and structured source-observation failure reasons; `0.7.0` needs no OPDS source change. The earlier release evidence remains below. TTRPG Map Viewer and OPML Generator remain covered by the #64 `0.5.0` evidence below until their own update.
 
-## OPDS 0.6.0 consumer update (2026-11-15)
+## OPDS 0.7.0 consumer update (2026-12-16)
+
+`package.json` pins `0.7.0`. Bun 1.3.14 regenerated `bun.lock`; no other dependency changed, and the lock still resolves one `effect@4.0.1`. Registry identity:
+
+- Tarball: `https://registry.npmjs.org/@seigiard/sync-engine/-/sync-engine-0.7.0.tgz`
+- Integrity, matching `bun.lock`: `sha512-HinaCOkYpqHSQW+4a/1tpReDvwq+rM/7OKpzHpFetI/V9jbcwM6iW295Lts+QQCF7KyrrOpwcZzBSkqewYV3Nw==`
+- Registry shasum: `fe5f09131417693e2187e94e529c5b2e5cdac791`
+- Packed archive SHA256: `61933ee0546fc24c78efdd15a74123de1fd7e1c67617c317262ac3359d7aef31`
+- Exact peer: `effect@4.0.1`, unchanged.
+
+The release changes no package-root import, call, error tag, field, error text or freshness format. `FreshnessFailed`, `OutputOwnershipFailed` and `ScanFailed` became `Schema.TaggedError` classes with the same `_tag`, fields and `instanceof` behavior. OPDS source and tests are unchanged.
+
+The registry archive diffed cleanly against the host install and against `/app/node_modules/@seigiard/sync-engine` in the rebuilt production image. Local `fix`, typecheck, lint, Knip, `build:ui:check`, `render:check` and `render:pure` passed. Generated assets and goldens stayed unchanged.
+
+`COMPOSE_PROJECT_NAME=opds-se070 bun run test` passed: 748 pass, 0 fail, 1022 assertions across 73 files, 316.90 s. `COMPOSE_PROJECT_NAME=opds-se070 TEST_PORT=18970 TEST_BASE_URL=http://localhost:18970 STARTUP_PORT=18971 STARTUP_IMAGE=opds-se070-startup bun run test:e2e` passed: nginx routing and event logging 47 pass, startup readiness 9 pass, 0 failures. Test and production images used Bun 1.4.5 from `oven/bun:1-alpine`; host UI and lock generation used the CI-pinned Bun 1.3.14.
+
+## Historical OPDS 0.6.0 consumer update (2026-11-15)
 
 `package.json` pins `0.6.0`. Bun 1.3.14 regenerated `bun.lock`; no other dependency changed. Registry identity:
 
@@ -51,7 +67,7 @@ The release was made from a clean engine checkout with `bun scripts/verify-pack.
 
 | Application      | Branch revision                            | Dependency evidence                                                                                | Installed package equality                                                                                                            |
 | ---------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| OPDS Generator   | Registry `0.6.0` dependency update         | Exact version and registry integrity are recorded in the OPDS 0.6.0 consumer-update section above. | The registry 0.6.0 package diffed cleanly against the host install and the production image install.                                  |
+| OPDS Generator   | Registry `0.7.0` dependency update         | Exact version and registry integrity are recorded in the OPDS 0.7.0 consumer-update section above. | The registry 0.7.0 package diffed cleanly against the host install and the production image install.                                  |
 | TTRPG Map Viewer | `0578de20523115a393127704150658bf1c2e55e6` | `spec/49-shared-sync:bun.lock` pins `0.5.0` with the registry integrity above.                     | Detached temp worktree installed with `bun install --frozen-lockfile`; installed package diffed cleanly against the same npm tarball. |
 | OPML Generator   | `704d3056b0126012b4199ea057f1bc4210e4f908` | `spec/49-shared-sync:bun.lock` pins `0.5.0` with the registry integrity above.                     | Detached temp worktree installed with `bun install --frozen-lockfile`; installed package diffed cleanly against the same npm tarball. |
 
